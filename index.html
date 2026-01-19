@@ -21,7 +21,7 @@
             background: linear-gradient(-45deg, #0a0e27, #1a0e30, #0d1f2d, #1a0e27);
             background-size: 400% 400%;
             animation: gradient-shift 15s ease infinite;
-            overflow: hidden;
+            overflow-y: auto;
         }
 
         @keyframes gradient-shift {
@@ -277,20 +277,37 @@
 
         /* Fullscreen styles */
         .fullscreen-mode {
-            padding: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-y: auto;
+            background: #0a0e27; /* Fallback background */
         }
 
         .fullscreen-mode .canvas-wrapper {
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: auto;
+            height: auto;
+            margin: 20px 0;
+            display: block;
         }
 
         .fullscreen-mode canvas {
-            max-width: 90vw;
-            max-height: 90vh;
+            max-width: 100%;
+            max-height: 55vh;
+            width: auto;
+            height: auto;
+        }
+
+        .fullscreen-mode h1 {
+            font-size: 1.5rem;
+            margin-top: 10px;
+        }
+
+        .fullscreen-mode .info {
+            width: 100%;
+            justify-content: center;
         }
 
         /* Mobile Responsive */
