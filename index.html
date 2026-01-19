@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Snake | RageByters</title>
+    <link rel="icon" type="image/png" href="logo.png">
     <style>
         * {
             margin: 0;
@@ -25,9 +27,17 @@
         }
 
         @keyframes gradient-shift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
         }
 
         .game-container {
@@ -46,6 +56,35 @@
             margin-bottom: 10px;
             font-size: 2rem;
             text-shadow: 0 0 10px rgba(255, 23, 68, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(255, 23, 68, 0.5));
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 10px rgba(255, 23, 68, 0.5));
+            }
+
+            50% {
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 20px rgba(255, 23, 68, 0.8));
+            }
+
+            100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 10px rgba(255, 23, 68, 0.5));
+            }
         }
 
         .info {
@@ -220,10 +259,21 @@
             box-shadow: 0 0 20px rgba(0, 229, 255, 0.6);
         }
 
-        .dpad-up { grid-area: up; }
-        .dpad-down { grid-area: down; }
-        .dpad-left { grid-area: left; }
-        .dpad-right { grid-area: right; }
+        .dpad-up {
+            grid-area: up;
+        }
+
+        .dpad-down {
+            grid-area: down;
+        }
+
+        .dpad-left {
+            grid-area: left;
+        }
+
+        .dpad-right {
+            grid-area: right;
+        }
 
         .game-over {
             display: none;
@@ -283,7 +333,8 @@
             align-items: center;
             justify-content: flex-start;
             overflow-y: auto;
-            background: #0a0e27; /* Fallback background */
+            background: #0a0e27;
+            /* Fallback background */
         }
 
         .fullscreen-mode .canvas-wrapper {
@@ -312,34 +363,77 @@
 
         /* Mobile Responsive */
         @media (max-width: 768px) {
-            h1 { font-size: 1.5rem; }
-            .game-container { padding: 15px; }
-            .info { font-size: 0.8rem; }
-            .info div { padding: 6px 10px; }
-            button { padding: 10px 20px; font-size: 0.85rem; }
-            .mobile-controls { display: block; }
-            .controls { display: none; }
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .game-container {
+                padding: 15px;
+            }
+
+            .info {
+                font-size: 0.8rem;
+            }
+
+            .info div {
+                padding: 6px 10px;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+            }
+
+            .mobile-controls {
+                display: block;
+            }
+
+            .controls {
+                display: none;
+            }
         }
 
         @media (max-width: 480px) {
-            h1 { font-size: 1.2rem; }
-            .game-container { padding: 10px; }
-            canvas { width: 100%; }
-            .dpad-btn { width: 50px; height: 50px; font-size: 1.2rem; }
+            h1 {
+                font-size: 1.2rem;
+            }
+
+            .game-container {
+                padding: 10px;
+            }
+
+            canvas {
+                width: 100%;
+            }
+
+            .dpad-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
         }
 
         /* Touch device detection */
         @media (hover: none) and (pointer: coarse) {
-            .mobile-controls { display: block; }
-            .controls { display: none; }
+            .mobile-controls {
+                display: block;
+            }
+
+            .controls {
+                display: none;
+            }
         }
     </style>
 </head>
+
 <body>
 
     <div class="game-container" id="gameContainer">
-        <h1>🐍 SNAKE</h1>
-        
+        <h1>
+            <img src="logo.png" alt="RageByters Logo" class="logo">
+            SNAKE
+        </h1>
+
         <div class="info">
             <div>Score: <span id="score">0</span></div>
             <div>High Score: <span id="highScore">0</span></div>
@@ -442,7 +536,7 @@
         pauseBtn.addEventListener('click', togglePause);
         resetBtn.addEventListener('click', resetGame);
         fullscreenBtn.addEventListener('click', toggleFullscreen);
-        
+
         document.addEventListener('keydown', handleKeyPress);
         difficultyInputs.forEach(input => {
             input.addEventListener('change', changeDifficulty);
@@ -475,7 +569,7 @@
         function handleDirectionChange(dir) {
             if (!gameRunning || gamePaused) return;
 
-            switch(dir) {
+            switch (dir) {
                 case 'up':
                     if (direction.y === 0) nextDirection = { x: 0, y: -1 };
                     break;
@@ -534,7 +628,7 @@
 
         function resetGame() {
             if (gameLoopTimeout) clearTimeout(gameLoopTimeout);
-            
+
             snake = [{ x: 10, y: 10 }];
             direction = { x: 1, y: 0 };
             nextDirection = { x: 1, y: 0 };
@@ -554,7 +648,7 @@
             if (!gameRunning || gamePaused) return;
 
             const key = e.key.toLowerCase();
-            
+
             if (key === 'arrowup' || key === 'w') {
                 if (direction.y === 0) {
                     nextDirection = { x: 0, y: -1 };
@@ -711,7 +805,7 @@
         draw();
 
         // Prevent pull-to-refresh on mobile
-        document.body.addEventListener('touchmove', function(e) {
+        document.body.addEventListener('touchmove', function (e) {
             if (gameRunning) {
                 e.preventDefault();
             }
@@ -719,4 +813,5 @@
     </script>
 
 </body>
+
 </html>
