@@ -2,22 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Snake | RageByters</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            -webkit-touch-callout: none;
-            -webkit-user-select: none;
-            user-select: none;
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -29,6 +21,7 @@
             background: linear-gradient(-45deg, #0a0e27, #1a0e30, #0d1f2d, #1a0e27);
             background-size: 400% 400%;
             animation: gradient-shift 15s ease infinite;
+            overflow: hidden;
         }
 
         @keyframes gradient-shift {
@@ -37,99 +30,46 @@
             100% { background-position: 0% 50%; }
         }
 
-        body:-webkit-full-screen {
-            background: #000;
-        }
-
-        body:fullscreen {
-            background: #000;
-        }
-
         .game-container {
             text-align: center;
             background: rgba(26, 31, 58, 0.95);
-            padding: 15px;
+            padding: 20px;
             border-radius: 15px;
             border: 2px solid #ff1744;
             box-shadow: 0 0 30px rgba(255, 23, 68, 0.5);
-            width: 95%;
             max-width: 600px;
-            max-height: 95vh;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-        }
-
-        body:-webkit-full-screen .game-container,
-        body:fullscreen .game-container {
-            width: 100%;
-            height: 100%;
-            max-width: 100%;
-            max-height: 100%;
-            border-radius: 0;
-            border: none;
-            padding: 0;
-            background: #000;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
+            width: 95%;
         }
 
         h1 {
             color: #ff1744;
-            margin: 10px 0 5px;
+            margin-bottom: 10px;
             font-size: 2rem;
             text-shadow: 0 0 10px rgba(255, 23, 68, 0.8);
-            flex-shrink: 0;
-        }
-
-        body:-webkit-full-screen h1,
-        body:fullscreen h1 {
-            font-size: 3rem;
-            margin: 20px 0;
         }
 
         .info {
             display: flex;
             justify-content: space-around;
-            margin: 8px 0;
+            margin-bottom: 15px;
             color: #00e5ff;
             font-size: 0.9rem;
             font-weight: bold;
-            gap: 10px;
             flex-wrap: wrap;
-            flex-shrink: 0;
+            gap: 10px;
         }
 
         .info div {
             background: rgba(0, 229, 255, 0.1);
-            padding: 6px 12px;
-            border-radius: 6px;
+            padding: 8px 15px;
+            border-radius: 8px;
             border: 1px solid #00e5ff;
-            min-width: 80px;
         }
 
-        body:-webkit-full-screen .info,
-        body:fullscreen .info {
-            font-size: 1.2rem;
-            gap: 20px;
-        }
-
-        body:-webkit-full-screen .info div,
-        body:fullscreen .info div {
-            padding: 10px 20px;
-            min-width: 120px;
-        }
-
-        .game-wrapper {
+        .canvas-wrapper {
             position: relative;
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 300px;
-            margin: 10px 0;
+            display: inline-block;
+            margin: 10px auto;
         }
 
         canvas {
@@ -138,159 +78,57 @@
             display: block;
             box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
             max-width: 100%;
-            max-height: 100%;
-            image-rendering: pixelated;
-            image-rendering: -moz-crisp-edges;
-            image-rendering: crisp-edges;
+            height: auto;
         }
 
-        body:-webkit-full-screen canvas,
-        body:fullscreen canvas {
-            width: 90vmin;
-            height: 90vmin;
-            border-width: 5px;
-        }
-
-        .controls-section {
-            margin: 8px 0;
-            padding: 8px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 8px;
-            flex-shrink: 0;
-        }
-
-        .controls-text {
-            color: #b0b0b0;
-            font-size: 0.8rem;
-            margin-bottom: 8px;
-            line-height: 1.3;
-        }
-
-        body:-webkit-full-screen .controls-text,
-        body:fullscreen .controls-text {
-            display: none;
-        }
-
-        .mobile-controls {
-            display: none;
-            gap: 8px;
-            margin-bottom: 8px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .mobile-btn {
-            width: 50px;
-            height: 50px;
-            border: 2px solid #ff1744;
-            background: rgba(255, 23, 68, 0.2);
-            color: #ff1744;
-            border-radius: 8px;
-            font-size: 1.5rem;
+        .fullscreen-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 229, 255, 0.3);
+            border: 2px solid #00e5ff;
+            color: #00e5ff;
+            padding: 8px 12px;
+            border-radius: 5px;
             cursor: pointer;
-            transition: all 0.2s;
-            touch-action: manipulation;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            user-select: none;
-            -webkit-user-select: none;
+            font-size: 1rem;
+            transition: all 0.3s;
+            z-index: 10;
         }
 
-        .mobile-btn:active {
-            background: rgba(255, 23, 68, 0.5);
-            transform: scale(0.95);
+        .fullscreen-btn:hover {
+            background: rgba(0, 229, 255, 0.5);
+            transform: scale(1.1);
         }
 
-        .mobile-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        body:-webkit-full-screen .mobile-controls,
-        body:fullscreen .mobile-controls {
-            gap: 15px;
-        }
-
-        body:-webkit-full-screen .mobile-btn,
-        body:fullscreen .mobile-btn {
-            width: 70px;
-            height: 70px;
-            border-width: 3px;
-            font-size: 2rem;
-        }
-
-        @media (max-width: 768px) {
-            .mobile-controls {
-                display: flex;
-            }
-
-            .controls-text {
-                display: none;
-            }
-        }
-
-        .difficulty {
-            margin: 8px 0;
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            flex-wrap: wrap;
-            flex-shrink: 0;
-        }
-
-        .difficulty label {
-            display: flex;
-            align-items: center;
-            gap: 4px;
+        .controls {
+            margin-bottom: 15px;
             color: #b0b0b0;
-            cursor: pointer;
             font-size: 0.85rem;
         }
 
-        .difficulty input {
-            cursor: pointer;
-            width: 16px;
-            height: 16px;
-        }
-
-        body:-webkit-full-screen .difficulty,
-        body:fullscreen .difficulty {
-            gap: 20px;
-        }
-
-        body:-webkit-full-screen .difficulty label,
-        body:fullscreen .difficulty label {
-            font-size: 1.1rem;
-            gap: 8px;
-        }
-
-        body:-webkit-full-screen .difficulty input,
-        body:fullscreen .difficulty input {
-            width: 20px;
-            height: 20px;
+        .controls p {
+            margin: 5px 0;
         }
 
         .buttons {
             display: flex;
-            gap: 8px;
+            gap: 10px;
             justify-content: center;
             flex-wrap: wrap;
-            margin: 8px 0;
-            flex-shrink: 0;
+            margin-bottom: 15px;
         }
 
         button {
-            padding: 10px 18px;
-            font-size: 0.85rem;
+            padding: 12px 25px;
+            font-size: 0.9rem;
             font-weight: bold;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             transition: all 0.3s;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
         }
 
         .btn-primary {
@@ -299,7 +137,7 @@
             box-shadow: 0 0 15px rgba(255, 23, 68, 0.5);
         }
 
-        .btn-primary:hover:not(:disabled) {
+        .btn-primary:hover {
             transform: scale(1.05);
             box-shadow: 0 0 30px rgba(255, 23, 68, 0.8);
         }
@@ -316,34 +154,76 @@
             border: 2px solid #00e5ff;
         }
 
-        .btn-secondary:hover:not(:disabled) {
+        .btn-secondary:hover {
             background: rgba(0, 229, 255, 0.3);
-            transform: scale(1.05);
         }
 
-        .btn-secondary:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
+        .difficulty {
+            margin: 15px 0;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
         }
 
-        .btn-fullscreen {
-            background: rgba(124, 58, 237, 0.2);
-            color: #7c3aed;
-            border: 2px solid #7c3aed;
-            font-size: 0.8rem;
-            padding: 8px 14px;
+        .difficulty label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #b0b0b0;
+            cursor: pointer;
+            font-size: 0.85rem;
         }
 
-        .btn-fullscreen:hover {
-            background: rgba(124, 58, 237, 0.3);
-            transform: scale(1.05);
+        .difficulty input {
+            cursor: pointer;
         }
 
-        body:-webkit-full-screen button,
-        body:fullscreen button {
-            padding: 15px 30px;
-            font-size: 1.1rem;
+        /* Mobile Controls */
+        .mobile-controls {
+            display: none;
+            margin: 20px auto;
+            max-width: 300px;
         }
+
+        .dpad {
+            display: grid;
+            grid-template-areas:
+                ". up ."
+                "left center right"
+                ". down .";
+            gap: 10px;
+            width: 200px;
+            margin: 0 auto;
+        }
+
+        .dpad-btn {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.3), rgba(0, 229, 255, 0.2));
+            border: 2px solid #00e5ff;
+            border-radius: 10px;
+            color: #00e5ff;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        }
+
+        .dpad-btn:active {
+            transform: scale(0.95);
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.5), rgba(0, 229, 255, 0.4));
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.6);
+        }
+
+        .dpad-up { grid-area: up; }
+        .dpad-down { grid-area: down; }
+        .dpad-left { grid-area: left; }
+        .dpad-right { grid-area: right; }
 
         .game-over {
             display: none;
@@ -358,21 +238,19 @@
             text-align: center;
             z-index: 1000;
             box-shadow: 0 0 40px rgba(255, 23, 68, 0.8);
-            max-width: 90vw;
-            max-height: 90vh;
-            overflow-y: auto;
+            max-width: 90%;
         }
 
         .game-over h2 {
             color: #ff1744;
-            font-size: 2rem;
+            font-size: 1.8rem;
             margin-bottom: 15px;
             text-shadow: 0 0 10px rgba(255, 23, 68, 0.8);
         }
 
         .game-over p {
             color: #00e5ff;
-            font-size: 1.1rem;
+            font-size: 1rem;
             margin-bottom: 8px;
         }
 
@@ -381,15 +259,14 @@
         }
 
         .home-link {
-            margin: 8px 0;
+            margin-top: 15px;
             text-align: center;
-            flex-shrink: 0;
         }
 
         .home-link a {
             color: #00e5ff;
             text-decoration: none;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             transition: all 0.3s;
         }
 
@@ -398,145 +275,76 @@
             text-shadow: 0 0 10px rgba(255, 23, 68, 0.8);
         }
 
-        .stats {
-            background: rgba(0, 229, 255, 0.1);
-            border: 1px solid #00e5ff;
-            border-radius: 6px;
+        /* Fullscreen styles */
+        .fullscreen-mode {
             padding: 10px;
-            margin: 8px 0;
-            font-size: 0.8rem;
-            color: #b0b0b0;
-            flex-shrink: 0;
         }
 
-        .stats p {
-            margin: 4px 0;
+        .fullscreen-mode .canvas-wrapper {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .power-up-info {
-            background: rgba(255, 235, 59, 0.1);
-            border: 1px solid #ffeb3b;
-            border-radius: 6px;
-            padding: 8px;
-            margin: 8px 0;
-            font-size: 0.75rem;
-            color: #ffeb3b;
-            display: none;
-            flex-shrink: 0;
+        .fullscreen-mode canvas {
+            max-width: 90vw;
+            max-height: 90vh;
         }
 
-        .power-up-info.active {
-            display: block;
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.5rem; }
+            .game-container { padding: 15px; }
+            .info { font-size: 0.8rem; }
+            .info div { padding: 6px 10px; }
+            button { padding: 10px 20px; font-size: 0.85rem; }
+            .mobile-controls { display: block; }
+            .controls { display: none; }
         }
 
         @media (max-width: 480px) {
-            .game-container {
-                padding: 10px;
-                border-radius: 10px;
-            }
-
-            h1 {
-                font-size: 1.5rem;
-                margin: 8px 0 4px;
-            }
-
-            .info {
-                font-size: 0.75rem;
-                margin: 5px 0;
-            }
-
-            .info div {
-                padding: 4px 8px;
-                min-width: 65px;
-                font-size: 0.7rem;
-            }
-
-            button {
-                padding: 8px 14px;
-                font-size: 0.75rem;
-            }
-
-            .mobile-btn {
-                width: 45px;
-                height: 45px;
-                font-size: 1.3rem;
-                border-width: 1.5px;
-            }
-
-            .controls-section {
-                padding: 6px;
-                margin: 6px 0;
-            }
-
-            .difficulty label {
-                font-size: 0.7rem;
-                gap: 3px;
-            }
-
-            .home-link a {
-                font-size: 0.75rem;
-            }
-
-            .stats {
-                padding: 8px;
-                margin: 6px 0;
-                font-size: 0.7rem;
-            }
+            h1 { font-size: 1.2rem; }
+            .game-container { padding: 10px; }
+            canvas { width: 100%; }
+            .dpad-btn { width: 50px; height: 50px; font-size: 1.2rem; }
         }
 
-        @media (orientation: landscape) and (max-height: 500px) {
-            .game-container {
-                max-height: 95vh;
-                flex-wrap: wrap;
-            }
-
-            h1 {
-                font-size: 1.2rem;
-                margin: 4px 0 2px;
-            }
-
-            .info {
-                font-size: 0.7rem;
-                margin: 2px 0;
-            }
-
-            button {
-                padding: 6px 12px;
-                font-size: 0.7rem;
-            }
+        /* Touch device detection */
+        @media (hover: none) and (pointer: coarse) {
+            .mobile-controls { display: block; }
+            .controls { display: none; }
         }
     </style>
 </head>
 <body>
 
-    <div class="game-container">
+    <div class="game-container" id="gameContainer">
         <h1>🐍 SNAKE</h1>
         
         <div class="info">
             <div>Score: <span id="score">0</span></div>
-            <div>High: <span id="highScore">0</span></div>
-            <div>FPS: <span id="fps">60</span></div>
+            <div>High Score: <span id="highScore">0</span></div>
         </div>
 
-        <div class="game-wrapper">
-            <canvas id="gameCanvas"></canvas>
+        <div class="canvas-wrapper">
+            <button class="fullscreen-btn" id="fullscreenBtn" title="Fullscreen">⛶</button>
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
         </div>
 
-        <div class="power-up-info" id="powerUpInfo">
-            ⭐ Power-up active! Speed boost active for <span id="powerUpTime">0</span>s
+        <div class="controls">
+            <p><strong>Arrow Keys</strong> or <strong>WASD</strong> to move</p>
+            <p>Eat food (green) to grow • Avoid walls & yourself</p>
         </div>
 
-        <div class="controls-section">
-            <div class="controls-text">
-                <strong>🎮 Controls:</strong> Arrow Keys / WASD / Touch Buttons
-            </div>
-
-            <div class="mobile-controls" id="mobileControls">
-                <button class="mobile-btn" id="upBtn" title="Up">▲</button>
-                <div style="width: 100%; min-height: 0;"></div>
-                <button class="mobile-btn" id="leftBtn" title="Left">◄</button>
-                <button class="mobile-btn" id="downBtn" title="Down">▼</button>
-                <button class="mobile-btn" id="rightBtn" title="Right">►</button>
+        <div class="mobile-controls">
+            <p style="color: #b0b0b0; font-size: 0.85rem; margin-bottom: 10px;">Use buttons to control snake</p>
+            <div class="dpad">
+                <button class="dpad-btn dpad-up" id="btnUp">▲</button>
+                <button class="dpad-btn dpad-left" id="btnLeft">◄</button>
+                <button class="dpad-btn dpad-right" id="btnRight">►</button>
+                <button class="dpad-btn dpad-down" id="btnDown">▼</button>
             </div>
         </div>
 
@@ -550,21 +358,12 @@
             <label>
                 <input type="radio" name="difficulty" value="hard"> Hard
             </label>
-            <label>
-                <input type="radio" name="difficulty" value="insane"> Insane
-            </label>
         </div>
 
         <div class="buttons">
             <button class="btn-primary" id="startBtn">Start Game</button>
             <button class="btn-secondary" id="pauseBtn" disabled>Pause</button>
             <button class="btn-secondary" id="resetBtn">Reset</button>
-            <button class="btn-fullscreen" id="fullscreenBtn">⛶ Fullscreen</button>
-        </div>
-
-        <div class="stats">
-            <p><strong>Food Eaten:</strong> <span id="foodEaten">0</span> | <strong>Game Time:</strong> <span id="gameTime">0</span>s</p>
-            <p id="bestStats" style="display: none;"><strong>✓ Best:</strong> <span id="bestStatsText"></span></p>
         </div>
 
         <div class="home-link">
@@ -575,93 +374,50 @@
     <div class="game-over" id="gameOverModal">
         <h2>GAME OVER!</h2>
         <p>Final Score: <span id="finalScore">0</span></p>
-        <p>Food Eaten: <span id="finalFoodEaten">0</span></p>
-        <p>Time Played: <span id="finalTime">0</span>s</p>
         <p>High Score: <span id="finalHighScore">0</span></p>
-        <p id="newRecord" style="color: #ffeb3b; display: none;"> 🎉 NEW RECORD! 🎉</p>
         <button class="btn-primary" onclick="location.reload()">Play Again</button>
     </div>
 
     <script>
         const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d', { antialias: false });
+        const ctx = canvas.getContext('2d');
         const scoreDisplay = document.getElementById('score');
         const highScoreDisplay = document.getElementById('highScore');
-        const fpsDisplay = document.getElementById('fps');
         const startBtn = document.getElementById('startBtn');
         const pauseBtn = document.getElementById('pauseBtn');
         const resetBtn = document.getElementById('resetBtn');
-        const fullscreenBtn = document.getElementById('fullscreenBtn');
         const gameOverModal = document.getElementById('gameOverModal');
         const difficultyInputs = document.querySelectorAll('input[name="difficulty"]');
-        const foodEatenDisplay = document.getElementById('foodEaten');
-        const gameTimeDisplay = document.getElementById('gameTime');
-        const powerUpInfo = document.getElementById('powerUpInfo');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const gameContainer = document.getElementById('gameContainer');
 
-        // Responsive canvas setup
-        function resizeCanvas() {
-            const containerWidth = canvas.parentElement.clientWidth;
-            const containerHeight = canvas.parentElement.clientHeight;
-            const size = Math.min(containerWidth - 20, containerHeight - 20, 400);
-            
-            canvas.width = size;
-            canvas.height = size;
-            gridSize = size / 20;
-        }
-
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+        // Mobile control buttons
+        const btnUp = document.getElementById('btnUp');
+        const btnDown = document.getElementById('btnDown');
+        const btnLeft = document.getElementById('btnLeft');
+        const btnRight = document.getElementById('btnRight');
 
         // Game variables
-        let gridSize = canvas.width / 20;
+        const gridSize = 20;
         let snake = [{ x: 10, y: 10 }];
         let food = { x: 15, y: 15 };
-        let powerUp = null;
         let score = 0;
         let highScore = localStorage.getItem('snakeHighScore') || 0;
         let gameRunning = false;
         let gamePaused = false;
         let direction = { x: 1, y: 0 };
         let nextDirection = { x: 1, y: 0 };
-        let gameSpeed = 100;
-        let foodEaten = 0;
-        let gameStartTime = 0;
-        let pausedTime = 0;
-        let powerUpActive = false;
-        let powerUpTimer = 0;
-        let lastFrameTime = 0;
-        let frameCount = 0;
+        let gameSpeed = 150;
+        let gameLoopTimeout = null;
 
-        // FPS Counter
-        function updateFPS(currentTime) {
-            if (lastFrameTime) {
-                frameCount++;
-                if (currentTime - lastFrameTime >= 1000) {
-                    fpsDisplay.textContent = frameCount;
-                    frameCount = 0;
-                    lastFrameTime = currentTime;
-                }
-            } else {
-                lastFrameTime = currentTime;
-            }
-        }
-
+        // Initialize high score display
         highScoreDisplay.textContent = highScore;
 
         // Difficulty settings
         const difficulties = {
             easy: 150,
             medium: 100,
-            hard: 50,
-            insane: 30
-        };
-
-        // Mobile button controls
-        const mobileButtons = {
-            up: document.getElementById('upBtn'),
-            down: document.getElementById('downBtn'),
-            left: document.getElementById('leftBtn'),
-            right: document.getElementById('rightBtn')
+            hard: 60
         };
 
         // Event listeners
@@ -669,62 +425,76 @@
         pauseBtn.addEventListener('click', togglePause);
         resetBtn.addEventListener('click', resetGame);
         fullscreenBtn.addEventListener('click', toggleFullscreen);
-
-        // Mobile button controls
-        mobileButtons.up.addEventListener('click', () => changeDirection(0, -1, 'up'));
-        mobileButtons.down.addEventListener('click', () => changeDirection(0, 1, 'down'));
-        mobileButtons.left.addEventListener('click', () => changeDirection(-1, 0, 'left'));
-        mobileButtons.right.addEventListener('click', () => changeDirection(1, 0, 'right'));
-
-        // Touch support for button long press
-        ['up', 'down', 'left', 'right'].forEach(dir => {
-            let touchStarted = false;
-            mobileButtons[dir].addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                touchStarted = true;
-            });
-            mobileButtons[dir].addEventListener('touchend', (e) => {
-                e.preventDefault();
-                touchStarted = false;
-            });
-        });
-
+        
         document.addEventListener('keydown', handleKeyPress);
         difficultyInputs.forEach(input => {
             input.addEventListener('change', changeDifficulty);
         });
 
-        function changeDirection(x, y, source) {
+        // Mobile button controls
+        btnUp.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleDirectionChange('up');
+        });
+        btnDown.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleDirectionChange('down');
+        });
+        btnLeft.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleDirectionChange('left');
+        });
+        btnRight.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleDirectionChange('right');
+        });
+
+        // Also support click for testing
+        btnUp.addEventListener('click', () => handleDirectionChange('up'));
+        btnDown.addEventListener('click', () => handleDirectionChange('down'));
+        btnLeft.addEventListener('click', () => handleDirectionChange('left'));
+        btnRight.addEventListener('click', () => handleDirectionChange('right'));
+
+        function handleDirectionChange(dir) {
             if (!gameRunning || gamePaused) return;
-            if ((x !== 0 && direction.x === 0) || (y !== 0 && direction.y === 0)) {
-                nextDirection = { x, y };
+
+            switch(dir) {
+                case 'up':
+                    if (direction.y === 0) nextDirection = { x: 0, y: -1 };
+                    break;
+                case 'down':
+                    if (direction.y === 0) nextDirection = { x: 0, y: 1 };
+                    break;
+                case 'left':
+                    if (direction.x === 0) nextDirection = { x: -1, y: 0 };
+                    break;
+                case 'right':
+                    if (direction.x === 0) nextDirection = { x: 1, y: 0 };
+                    break;
             }
         }
 
         function toggleFullscreen() {
-            const container = document.documentElement;
-            
-            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-                if (container.requestFullscreen) {
-                    container.requestFullscreen();
-                } else if (container.webkitRequestFullscreen) {
-                    container.webkitRequestFullscreen();
-                } else if (container.msRequestFullscreen) {
-                    container.msRequestFullscreen();
-                }
+            if (!document.fullscreenElement) {
+                gameContainer.requestFullscreen().then(() => {
+                    gameContainer.classList.add('fullscreen-mode');
+                    fullscreenBtn.textContent = '⛶';
+                }).catch(err => {
+                    console.log('Fullscreen error:', err);
+                });
             } else {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen();
-                } else if (document.webkitExitFullscreen) {
-                    document.webkitExitFullscreen();
-                } else if (document.msExitFullscreen) {
-                    document.msExitFullscreen();
-                }
+                document.exitFullscreen().then(() => {
+                    gameContainer.classList.remove('fullscreen-mode');
+                    fullscreenBtn.textContent = '⛶';
+                });
             }
         }
 
-        document.addEventListener('fullscreenchange', () => resizeCanvas());
-        document.addEventListener('webkitfullscreenchange', () => resizeCanvas());
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                gameContainer.classList.remove('fullscreen-mode');
+            }
+        });
 
         function startGame() {
             if (!gameRunning) {
@@ -733,42 +503,31 @@
                 startBtn.disabled = true;
                 pauseBtn.disabled = false;
                 gameOverModal.style.display = 'none';
-                gameStartTime = Date.now() - pausedTime;
                 gameLoop();
             }
         }
 
         function togglePause() {
-            if (gameRunning) {
-                gamePaused = !gamePaused;
-                pauseBtn.textContent = gamePaused ? '▶ Resume' : '⏸ Pause';
-                if (!gamePaused) {
-                    pausedTime = 0;
-                    gameLoop();
-                } else {
-                    pausedTime = Date.now() - gameStartTime;
-                }
+            gamePaused = !gamePaused;
+            pauseBtn.textContent = gamePaused ? 'Resume' : 'Pause';
+            if (!gamePaused) {
+                gameLoop();
             }
         }
 
         function resetGame() {
+            if (gameLoopTimeout) clearTimeout(gameLoopTimeout);
+            
             snake = [{ x: 10, y: 10 }];
             direction = { x: 1, y: 0 };
             nextDirection = { x: 1, y: 0 };
             score = 0;
-            foodEaten = 0;
-            powerUpActive = false;
-            powerUpTimer = 0;
-            powerUp = null;
             scoreDisplay.textContent = score;
-            foodEatenDisplay.textContent = foodEaten;
-            gameTimeDisplay.textContent = '0';
-            powerUpInfo.classList.remove('active');
             gameRunning = false;
             gamePaused = false;
             startBtn.disabled = false;
             pauseBtn.disabled = true;
-            pauseBtn.textContent = '⏸ Pause';
+            pauseBtn.textContent = 'Pause';
             gameOverModal.style.display = 'none';
             generateFood();
             draw();
@@ -780,13 +539,25 @@
             const key = e.key.toLowerCase();
             
             if (key === 'arrowup' || key === 'w') {
-                if (direction.y === 0) { nextDirection = { x: 0, y: -1 }; e.preventDefault(); }
+                if (direction.y === 0) {
+                    nextDirection = { x: 0, y: -1 };
+                    e.preventDefault();
+                }
             } else if (key === 'arrowdown' || key === 's') {
-                if (direction.y === 0) { nextDirection = { x: 0, y: 1 }; e.preventDefault(); }
+                if (direction.y === 0) {
+                    nextDirection = { x: 0, y: 1 };
+                    e.preventDefault();
+                }
             } else if (key === 'arrowleft' || key === 'a') {
-                if (direction.x === 0) { nextDirection = { x: -1, y: 0 }; e.preventDefault(); }
+                if (direction.x === 0) {
+                    nextDirection = { x: -1, y: 0 };
+                    e.preventDefault();
+                }
             } else if (key === 'arrowright' || key === 'd') {
-                if (direction.x === 0) { nextDirection = { x: 1, y: 0 }; e.preventDefault(); }
+                if (direction.x === 0) {
+                    nextDirection = { x: 1, y: 0 };
+                    e.preventDefault();
+                }
             }
         }
 
@@ -810,35 +581,20 @@
             food = newFood;
         }
 
-        function generatePowerUp() {
-            if (Math.random() < 0.1) { // 10% chance
-                let newPowerUp;
-                let collision = true;
-                while (collision) {
-                    newPowerUp = {
-                        x: Math.floor(Math.random() * (canvas.width / gridSize)),
-                        y: Math.floor(Math.random() * (canvas.height / gridSize))
-                    };
-                    collision = snake.some(segment => segment.x === newPowerUp.x && segment.y === newPowerUp.y) || 
-                               (food.x === newPowerUp.x && food.y === newPowerUp.y);
-                }
-                powerUp = newPowerUp;
-            }
-        }
-
         function update() {
             if (!gameRunning || gamePaused) return;
 
             direction = nextDirection;
+
             const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
 
-            // Wall collision
+            // Check wall collision
             if (head.x < 0 || head.x >= canvas.width / gridSize || head.y < 0 || head.y >= canvas.height / gridSize) {
                 endGame();
                 return;
             }
 
-            // Self collision
+            // Check self collision
             if (snake.some(segment => segment.x === head.x && segment.y === head.y)) {
                 endGame();
                 return;
@@ -846,41 +602,14 @@
 
             snake.unshift(head);
 
-            // Food collision
+            // Check food collision
             if (head.x === food.x && head.y === food.y) {
                 score += 10;
-                foodEaten++;
                 scoreDisplay.textContent = score;
-                foodEatenDisplay.textContent = foodEaten;
                 generateFood();
-                generatePowerUp();
             } else {
                 snake.pop();
             }
-
-            // Power-up collision
-            if (powerUp && head.x === powerUp.x && head.y === powerUp.y) {
-                score += 50;
-                scoreDisplay.textContent = score;
-                powerUpActive = true;
-                powerUpTimer = 5;
-                powerUpInfo.classList.add('active');
-                powerUp = null;
-            }
-
-            // Update power-up timer
-            if (powerUpActive) {
-                powerUpTimer -= gameSpeed / 1000;
-                document.getElementById('powerUpTime').textContent = Math.ceil(Math.max(0, powerUpTimer));
-                if (powerUpTimer <= 0) {
-                    powerUpActive = false;
-                    powerUpInfo.classList.remove('active');
-                }
-            }
-
-            // Update game time
-            const elapsedSeconds = Math.floor((Date.now() - gameStartTime) / 1000);
-            gameTimeDisplay.textContent = elapsedSeconds;
         }
 
         function draw() {
@@ -888,28 +617,16 @@
             ctx.fillStyle = '#000';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Draw grid (optional)
-            ctx.strokeStyle = 'rgba(0, 229, 255, 0.05)';
-            ctx.lineWidth = 0.5;
-            for (let i = 0; i <= canvas.width; i += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(i, 0);
-                ctx.lineTo(i, canvas.height);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(0, i);
-                ctx.lineTo(canvas.width, i);
-                ctx.stroke();
-            }
-
             // Draw snake
             snake.forEach((segment, index) => {
                 if (index === 0) {
+                    // Head
                     ctx.fillStyle = '#00ff00';
                     ctx.shadowColor = 'rgba(0, 255, 0, 0.8)';
                     ctx.shadowBlur = 10;
                 } else {
-                    ctx.fillStyle = `hsl(120, 100%, ${50 - index * 5}%)`;
+                    // Body
+                    ctx.fillStyle = '#00cc00';
                     ctx.shadowColor = 'rgba(0, 200, 0, 0.5)';
                     ctx.shadowBlur = 5;
                 }
@@ -922,6 +639,7 @@
             });
 
             ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
 
             // Draw food
             ctx.fillStyle = '#ff4081';
@@ -936,31 +654,8 @@
                 Math.PI * 2
             );
             ctx.fill();
-
-            // Draw power-up if active
-            if (powerUp) {
-                ctx.fillStyle = '#ffeb3b';
-                ctx.shadowColor = 'rgba(255, 235, 59, 0.8)';
-                ctx.shadowBlur = 15;
-                ctx.beginPath();
-                ctx.arc(
-                    powerUp.x * gridSize + gridSize / 2,
-                    powerUp.y * gridSize + gridSize / 2,
-                    gridSize / 2 - 1,
-                    0,
-                    Math.PI * 2
-                );
-                ctx.fill();
-
-                // Draw star pattern
-                ctx.fillStyle = '#ffeb3b';
-                ctx.font = `${gridSize - 4}px Arial`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('⭐', powerUp.x * gridSize + gridSize / 2, powerUp.y * gridSize + gridSize / 2);
-            }
-
             ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
         }
 
         function endGame() {
@@ -968,48 +663,42 @@
             gamePaused = false;
             startBtn.disabled = false;
             pauseBtn.disabled = true;
-            pauseBtn.textContent = '⏸ Pause';
+            pauseBtn.textContent = 'Pause';
 
-            const elapsedSeconds = Math.floor((Date.now() - gameStartTime) / 1000);
-            const isNewRecord = score > highScore;
+            if (gameLoopTimeout) clearTimeout(gameLoopTimeout);
 
-            if (isNewRecord) {
+            // Update high score
+            if (score > highScore) {
                 highScore = score;
                 localStorage.setItem('snakeHighScore', highScore);
                 highScoreDisplay.textContent = highScore;
-                document.getElementById('newRecord').style.display = 'block';
-            } else {
-                document.getElementById('newRecord').style.display = 'none';
             }
 
+            // Show game over modal
             document.getElementById('finalScore').textContent = score;
-            document.getElementById('finalFoodEaten').textContent = foodEaten;
-            document.getElementById('finalTime').textContent = elapsedSeconds;
             document.getElementById('finalHighScore').textContent = highScore;
-            document.getElementById('bestStats').style.display = 'block';
-            document.getElementById('bestStatsText').textContent = `${snake.length - 1} body segments | ${foodEaten} food`;
-
             gameOverModal.style.display = 'block';
         }
 
-        function gameLoop(timestamp) {
-            updateFPS(timestamp);
+        function gameLoop() {
             update();
             draw();
 
             if (gameRunning && !gamePaused) {
-                setTimeout(() => gameLoop(performance.now()), gameSpeed);
+                gameLoopTimeout = setTimeout(gameLoop, gameSpeed);
             }
         }
 
-        // Initial setup
+        // Initial draw
         generateFood();
         draw();
 
-        // Handle orientation change
-        window.addEventListener('orientationchange', () => {
-            setTimeout(resizeCanvas, 100);
-        });
+        // Prevent pull-to-refresh on mobile
+        document.body.addEventListener('touchmove', function(e) {
+            if (gameRunning) {
+                e.preventDefault();
+            }
+        }, { passive: false });
     </script>
 
 </body>
